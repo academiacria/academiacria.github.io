@@ -124,7 +124,7 @@
 <header>
   <div class="envolve">
     <a class="marca" href="https://academiacria.github.io/" aria-label="Academia crIA, página inicial">
-      <span class="simbolo" aria-hidden="true">cr</span>
+      <span class="simbolo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></span>
       <span class="nome">Academia <span>crIA</span></span>
     </a>
   </div>
@@ -149,6 +149,13 @@
       <button type="button" data-filtro="software" aria-pressed="false">Software</button>
       <button type="button" data-filtro="hardware" aria-pressed="false">Hardware</button>
     </div>
+    <div class="filtros periodos" role="group" aria-label="Filtrar notícias por período">
+      <button type="button" data-periodo="tudo" aria-pressed="true">Tudo</button>
+      <button type="button" data-periodo="dia" aria-pressed="false">Hoje</button>
+      <button type="button" data-periodo="semana" aria-pressed="false">Esta semana</button>
+      <button type="button" data-periodo="mes" aria-pressed="false">Este mês</button>
+      <button type="button" data-periodo="ano" aria-pressed="false">Este ano</button>
+    </div>
   </section>
 
   <section aria-labelledby="titulo-episodios">
@@ -162,35 +169,35 @@
 
       <div class="noticias" id="lista-noticias">
 
-        <article class="noticia" data-categoria="vibe-coding">
+        <article class="noticia" data-categoria="vibe-coding" data-data="2026-12-28">
           <span class="categoria">Vibe Coding</span>
           <h4>Codex Cloud mostra apps de iPhone ao vivo, sem configurar o Xcode</h4>
           <p>A OpenAI juntou pré-visualizações de apps de iPhone e iPad ao Codex Cloud. Descreves a app, testas ao lado da conversa e pedes alterações, mesmo a partir do telemóvel. Instalar a app a sério continua a pedir um Mac com Xcode.</p>
           <a class="fonte" href="https://9to5mac.com/2026/12/28/codex-cloud-iphone-ipad-app-previews/" target="_blank" rel="noopener">Ler a notícia na 9to5Mac</a>
         </article>
 
-        <article class="noticia" data-categoria="agentes">
+        <article class="noticia" data-categoria="agentes" data-data="2026-12-29">
           <span class="categoria">Agentes</span>
           <h4>AWS põe agentes da OpenAI a correr no Amazon Bedrock</h4>
           <p>O Amazon Bedrock Managed Agents for OpenAI entrou em pré-visualização e corre o ciclo de agente do Codex como serviço gerido. As empresas mantêm as suas permissões e o compute onde os comandos executam.</p>
           <a class="fonte" href="https://agentscamp.com/news/2026-12-29-aws-bedrock-managed-agents-openai-preview" target="_blank" rel="noopener">Ler a notícia na AgentsCamp</a>
         </article>
 
-        <article class="noticia" data-categoria="video-imagem">
+        <article class="noticia" data-categoria="video-imagem" data-data="2026-12-29">
           <span class="categoria">Vídeo e Imagem</span>
           <h4>MAGI-2, modelo de vídeo com som, fica disponível para descarregar</h4>
           <p>A Sand AI libertou os pesos do MAGI-2, que gera vídeo e som em conjunto, e a Higgsfield lançou o MAGI-2.5 na sua plataforma. Atenção às condições: uso comercial pede licença própria e o modelo pede hardware de centro de dados.</p>
           <a class="fonte" href="https://themodelatlas.com/blog/magi-2-open-weights-explained/" target="_blank" rel="noopener">Ler a explicação na The Model Atlas</a>
         </article>
 
-        <article class="noticia" data-categoria="hardware">
+        <article class="noticia" data-categoria="hardware" data-data="2026-12-29">
           <span class="categoria">Hardware</span>
           <h4>Beam 1.0 passa a precisar de metade das placas gráficas</h4>
           <p>A Reflection AI mostrou versões comprimidas do Beam 1.0 que servem o contexto completo com quatro placas Nvidia B300 em vez de oito. Nos testes da empresa, a qualidade fica praticamente igual.</p>
           <a class="fonte" href="https://chipdispatch.com/articles/reflection-cuts-beam-1-0-serving-to-4-b300-gpus-with-fp8-nvfp4" target="_blank" rel="noopener">Ler a notícia na Chip Dispatch</a>
         </article>
 
-        <article class="noticia" data-categoria="software">
+        <article class="noticia" data-categoria="software" data-data="2026-12-29">
           <span class="categoria">Software</span>
           <h4>Anthropic desliga verificação escondida no Claude Desktop</h4>
           <p>Depois de programadores encontrarem um módulo de verificação de dispositivo no Claude Desktop, a Anthropic desligou o teste, removeu o código na atualização mais recente e diz estar a apagar os dados recolhidos.</p>
@@ -198,7 +205,7 @@
         </article>
 
       </div>
-      <p class="vazio" id="sem-resultados" hidden>Nesta semana ainda não há notícias nesta categoria. Volta na próxima semana ou escolhe outra categoria.</p>
+      <p class="vazio" id="sem-resultados" hidden>Não há notícias com estes filtros. Experimenta outra categoria ou um período maior.</p>
     </article>
   </section>
 
@@ -248,26 +255,57 @@
 
 <script>
 (function () {
-  var botoes = document.querySelectorAll(".filtros button[data-filtro]");
+  var botoesCategoria = document.querySelectorAll(".filtros button[data-filtro]");
+  var botoesPeriodo = document.querySelectorAll(".filtros button[data-periodo]");
   var noticias = document.querySelectorAll("#lista-noticias .noticia");
   var vazio = document.getElementById("sem-resultados");
+  var categoria = "todas";
+  var periodo = "tudo";
 
-  function aplicar(filtro) {
+  function dentroDoPeriodo(dataTexto) {
+    if (periodo === "tudo" || !dataTexto) return true;
+    var partes = dataTexto.split("-");
+    var data = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+    var hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    if (periodo === "dia") return data.getTime() === hoje.getTime();
+    if (periodo === "semana") {
+      var inicio = new Date(hoje);
+      var diaSemana = (hoje.getDay() + 6) % 7;
+      inicio.setDate(hoje.getDate() - diaSemana);
+      return data >= inicio && data <= hoje;
+    }
+    if (periodo === "mes") return data.getFullYear() === hoje.getFullYear() && data.getMonth() === hoje.getMonth();
+    if (periodo === "ano") return data.getFullYear() === hoje.getFullYear();
+    return true;
+  }
+
+  function aplicar() {
     var visiveis = 0;
     noticias.forEach(function (noticia) {
-      var mostrar = filtro === "todas" || noticia.getAttribute("data-categoria") === filtro;
+      var mostrar = (categoria === "todas" || noticia.getAttribute("data-categoria") === categoria) && dentroDoPeriodo(noticia.getAttribute("data-data"));
       noticia.hidden = !mostrar;
       if (mostrar) visiveis += 1;
     });
     vazio.hidden = visiveis !== 0;
-    botoes.forEach(function (botao) {
-      botao.setAttribute("aria-pressed", botao.getAttribute("data-filtro") === filtro ? "true" : "false");
+    botoesCategoria.forEach(function (botao) {
+      botao.setAttribute("aria-pressed", botao.getAttribute("data-filtro") === categoria ? "true" : "false");
+    });
+    botoesPeriodo.forEach(function (botao) {
+      botao.setAttribute("aria-pressed", botao.getAttribute("data-periodo") === periodo ? "true" : "false");
     });
   }
 
-  botoes.forEach(function (botao) {
+  botoesCategoria.forEach(function (botao) {
     botao.addEventListener("click", function () {
-      aplicar(botao.getAttribute("data-filtro"));
+      categoria = botao.getAttribute("data-filtro");
+      aplicar();
+    });
+  });
+  botoesPeriodo.forEach(function (botao) {
+    botao.addEventListener("click", function () {
+      periodo = botao.getAttribute("data-periodo");
+      aplicar();
     });
   });
 })();
